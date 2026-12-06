@@ -100,7 +100,7 @@ export default function OpenSourceView() {
       <section className="glass-card readme-section">
         <div className="readme-heading"><Braces size={20} /><h2>Technology</h2></div>
         <div className="tech-grid">
-          <div><strong>Frontend</strong><span>React 18, Create React App, CSS, Lucide</span></div>
+          <div><strong>Frontend</strong><span>React 18, Vite, CSS, Lucide</span></div>
           <div><strong>QR features</strong><span>qrcode.react, camera API, BarcodeDetector</span></div>
           <div><strong>Backend</strong><span>Node.js, Express, Socket.io</span></div>
           <div><strong>Data & security</strong><span>MongoDB, Mongoose, JWT, bcrypt, transfer PINs</span></div>
@@ -109,9 +109,9 @@ export default function OpenSourceView() {
 
       <section className="glass-card readme-section">
         <div className="readme-heading"><Terminal size={20} /><h2>Run locally</h2></div>
-        <p>Use Node.js 18 or newer with npm and a MongoDB database. Configure <code>backend/.env</code> with <code>MONGO_URI</code>, <code>JWT_SECRET</code>, <code>GOOGLE_CLIENT_ID</code>, and an optional <code>PORT</code>.</p>
+        <p>Use Node.js 20.19 or newer with npm and a MongoDB database. Configure <code>backend/.env</code> with <code>MONGO_URI</code>, <code>JWT_SECRET</code>, <code>GOOGLE_CLIENT_ID</code>, and an optional <code>PORT</code>.</p>
         <div className="command-grid"><code>cd backend<br />npm install<br />npm start</code><code>cd frontend<br />npm install<br />npm start</code></div>
-        <p className="readme-small">For local frontend development, set <code>REACT_APP_API_URL</code> to <code>http://localhost:5000/api</code> and <code>REACT_APP_GOOGLE_CLIENT_ID</code> to the same Google OAuth Web Client ID.</p>
+        <p className="readme-small">For local frontend development, set <code>VITE_API_URL</code> to <code>http://localhost:5000/api</code> and <code>VITE_GOOGLE_CLIENT_ID</code> to the same Google OAuth Web Client ID.</p>
       </section>
 
       <section className="readme-two-column">

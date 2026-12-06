@@ -18,7 +18,7 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
   const openStatement = (tx) => setStatementTransaction(tx);
 
   const downloadQr = () => {
-    const svg = document.querySelector('.qr-code-frame svg');
+    const svg = document.querySelector('.dashboard-page .qr-code-frame svg');
     if (!svg) return;
     const image = new Image();
     const serialized = new XMLSerializer().serializeToString(svg);
@@ -54,7 +54,7 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
   const activeWallet = wallets.find(w => w.currency === 'YUG') || { balance: 0, walletAddress: user?.walletAddress || 'N/A' };
   const username = user?.username || user?.email?.split('@')[0] || '';
   const receiveIdentifier = username ? `@${username}` : user?.walletAddress || 'N/A';
-  const qrPaymentPayload = `YUGCOIN|${username}|${encodeURIComponent(user?.name || '')}|${user?.walletAddress || ''}`;
+  const qrPaymentPayload = username ? `YUGCOIN|${encodeURIComponent(username)}` : user?.walletAddress || '';
 
   // Only the user's own movements — a wallet shows your money, not the ledger.
   const myHistory = (history || []).filter(tx =>
@@ -81,19 +81,19 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
   };
 
   return (
-    <div className="flex flex-col page-enter w-full" style={{ paddingTop: '0.5rem' }}>
-
-      {/* Balance */}
-      <section className="flat-section" style={{ paddingTop: '1.25rem' }}>
-        <div className="flex items-center justify-between">
-          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            Available balance
-          </span>
-          <div className="flex items-center" style={{ gap: '0.25rem' }}>
+    <div className="dashboard-page page-enter w-full">
+      <section className="dashboard-summary" aria-labelledby="dashboard-balance-title">
+        <div className="dashboard-summary-top">
+          <div>
+            <p className="dashboard-eyebrow" id="dashboard-balance-title">Available balance</p>
+            <p className="dashboard-handle">{receiveIdentifier}</p>
+          </div>
+          <div className="dashboard-balance-controls">
             <button
               type="button"
               onClick={onRefresh}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '0.25rem' }}
+              className="dashboard-icon-button"
+              aria-label="Refresh balance"
               title="Refresh balance"
             >
               <RefreshCw size={16} />
@@ -101,7 +101,8 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
             <button
               type="button"
               onClick={() => setHideBalance(v => !v)}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '0.25rem' }}
+              className="dashboard-icon-button"
+              aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
               title={hideBalance ? 'Show balance' : 'Hide balance'}
             >
               {hideBalance ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -111,66 +112,62 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
         {loading ? (
           <div style={{ marginTop: '0.75rem' }}><SkeletonBalance /></div>
         ) : (
-          <div className="flex items-baseline" style={{ gap: '0.5rem', marginTop: '0.35rem', lineHeight: 1 }}>
-            <span className="font-extrabold" style={{ fontSize: '3rem', letterSpacing: '-0.02em' }}>
+          <div className="dashboard-balance-row">
+            <h1 className="dashboard-balance">
               {hideBalance ? '••••' : money(activeWallet.balance)}
-            </span>
-            <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)', fontWeight: 700 }}>YUG</span>
+            </h1>
+            <span className="dashboard-currency">YUG</span>
           </div>
         )}
-        <div style={{ fontSize: '0.85rem', color: 'var(--primary)', marginTop: '0.6rem', fontWeight: 600 }}>{receiveIdentifier}</div>
       </section>
 
-      {/* Actions row — directly under the top nav */}
-      <section className="flat-section" style={{ marginTop: '1.5rem' }}>
-        <div className="flex" style={{ gap: '0.75rem', flexWrap: 'wrap' }}>
-          <button className="liquid-btn-primary flex items-center justify-center gap-2" onClick={onOpenSend} style={{ padding: '0.85rem 1.5rem', flex: 1, minWidth: 140 }}>
-            <Send size={18} /> Send
-          </button>
-          <button
-            className="liquid-btn-secondary flex items-center justify-center gap-2"
-            onClick={() => setFooterView(footerView === 'qr' ? null : 'qr')}
-            style={{ padding: '0.85rem 1.5rem', flex: 1, minWidth: 140 }}
-          >
-            <QrCode size={18} /> Receive
-          </button>
-          <button className="liquid-btn-secondary flex items-center justify-center gap-2" onClick={onOpenCoupon} style={{ padding: '0.85rem 1.5rem', flex: 1, minWidth: 140 }}>
-            <Ticket size={18} /> Redeem
-          </button>
-        </div>
+      <section className="dashboard-actions" aria-label="Wallet actions">
+        <button type="button" className="dashboard-action dashboard-action-primary" onClick={onOpenSend}>
+          <Send size={17} /> <span>Send</span>
+        </button>
+        <button
+          type="button"
+          className="dashboard-action"
+          onClick={() => setFooterView(footerView === 'qr' ? null : 'qr')}
+          aria-expanded={footerView === 'qr'}
+        >
+          <QrCode size={17} /> <span>Receive</span>
+        </button>
+        <button type="button" className="dashboard-action" onClick={onOpenCoupon}>
+          <Ticket size={17} /> <span>Redeem</span>
+        </button>
       </section>
 
-      {/* Receive panel (also toggled from footer) */}
       {footerView === 'qr' && (
-        <section className="flat-section animate-slide-in" style={{ marginTop: '1.5rem' }}>
-          <div className="qr-receive-card" style={{ marginBottom: 0 }}>
-            <div className="qr-receive-copy">
-              <div className="flex justify-between items-center w-full">
-                <span className="qr-receive-label">Receive YUG</span>
+        <section className="dashboard-receive animate-slide-in" aria-label="Receive YUG">
+          <div className="qr-receive-card dashboard-receive-card">
+            <div className="qr-receive-copy dashboard-receive-copy">
+              <div className="dashboard-receive-heading">
+                <div>
+                  <span className="qr-receive-label">Receive YUG</span>
+                  <strong>Scan to pay</strong>
+                </div>
                 <button type="button" className="scanner-close" onClick={closeFooter} aria-label="Close QR code"><X size={16} /></button>
               </div>
-              <strong>Scan to pay me</strong>
-              <p>Share your code to receive funds without exposing your wallet ID.</p>
+              <p>Share your QR code or handle to receive YUG.</p>
               <button type="button" className="scan-address-button" onClick={downloadQr}>
                 <Download size={15} /> Download
               </button>
             </div>
             <div className="qr-receive-visual">
               <div className="qr-code-frame">
-                <QRCodeSVG value={qrPaymentPayload} size={170} fgColor="#111827" bgColor="#ffffff" level="M" includeMargin />
+                <QRCodeSVG value={qrPaymentPayload} size={132} fgColor="#111827" bgColor="#ffffff" level="M" includeMargin />
               </div>
               <div className="qr-identity-details">
                 <p>{receiveIdentifier}</p>
-                <p>{user?.name || '—'}</p>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* Scanner panel (also toggled from footer) */}
       {footerView === 'scan' && (
-        <section className="flat-section animate-slide-in" style={{ marginTop: '1.5rem' }}>
+        <section className="dashboard-receive animate-slide-in" aria-label="Scan a wallet QR code">
           <WalletQrScanner
             onClose={closeFooter}
             onScan={(address) => {
@@ -181,12 +178,11 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
         </section>
       )}
 
-      <hr className="section-divider" style={{ marginTop: '2rem' }} />
+      <hr className="section-divider dashboard-divider" />
 
-      {/* Activity — own transactions only, with statement filters */}
-      <section className="flat-section">
-        <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.1rem' }}>
-          <h3 className="font-bold" style={{ fontSize: '1.05rem' }}>Activity</h3>
+      <section className="dashboard-activity" aria-labelledby="dashboard-activity-title">
+        <div className="dashboard-activity-header">
+          <h2 className="font-bold" id="dashboard-activity-title">Activity</h2>
           <div className="activity-filters">
             <div className="activity-filter-group" role="group" aria-label="Filter by type">
               {[['all', 'All'], ['sent', 'Sent'], ['received', 'Received'], ['deposit', 'Deposits']].map(([value, label]) => (
@@ -204,9 +200,9 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
         {loading ? (
           <SkeletonTxList />
         ) : filteredHistory.length === 0 ? (
-          <div className="flex flex-col items-center" style={{ padding: '2.5rem 1rem', color: 'var(--text-muted)' }}>
+          <div className="dashboard-empty-state">
             <Clock size={34} style={{ opacity: 0.25, marginBottom: '0.75rem' }} />
-            <p style={{ fontSize: '0.9rem' }}>{myHistory.length === 0 ? 'No transactions yet. Send or receive YUG to get started.' : 'No transactions match these filters.'}</p>
+            <p>{myHistory.length === 0 ? 'No transactions yet. Send or receive YUG to get started.' : 'No transactions match these filters.'}</p>
           </div>
         ) : (
           <ul className="flex flex-col" style={{ listStyle: 'none', gap: 0, padding: 0, margin: 0 }}>
@@ -223,35 +219,25 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
                   <button
                     type="button"
                     onClick={() => openStatement(tx)}
-                    className="flex items-center justify-between w-full"
-                    style={{
-                      padding: '0.85rem 0.5rem',
-                      background: 'transparent',
-                      border: 'none',
-                      borderBottom: '1px solid var(--border-soft)',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      font: 'inherit',
-                      color: 'inherit',
-                      width: '100%',
-                    }}
+                    className="dashboard-transaction-button"
+                    aria-label={`View ${label.toLowerCase()} transaction ${money(tx.amount)} YUG`}
                   >
-                    <div className="flex items-center" style={{ gap: '0.9rem' }}>
-                      <div className="flex items-center justify-center" style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--surface-raised)', color }}>
+                    <div className="dashboard-transaction-main">
+                      <div className="dashboard-transaction-icon" style={{ color }}>
                         <Icon size={18} />
                       </div>
-                      <div className="flex flex-col" style={{ gap: 2 }}>
-                        <span className="font-bold" style={{ fontSize: '0.92rem' }}>{label}</span>
-                        <span className="flex items-center" style={{ gap: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          <span style={{ maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{counterparty || '—'}</span>
+                      <div className="dashboard-transaction-description">
+                        <span className="font-bold">{label}</span>
+                        <span className="dashboard-transaction-meta">
+                          <span className="dashboard-counterparty">{counterparty || '—'}</span>
                           <span>·</span>
                           <Clock size={11} />
                           <span>{new Date(tx.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                         </span>
                       </div>
                     </div>
-                    <div className="flex flex-col items-end">
-                      <span className="font-extrabold" style={{ fontSize: '0.98rem', color }}>
+                    <div className="dashboard-transaction-amount">
+                      <span className="font-extrabold" style={{ color }}>
                         {isSender ? '\u2212' : '+'}{money(tx.amount)} YUG
                       </span>
                       {isSender && tx.fee > 0 && (
@@ -266,15 +252,14 @@ export default function Dashboard({ user, wallets, history, loading, onOpenSend,
         )}
       </section>
 
-      {/* Fixed wallet footer — code / copy / scan switch */}
       <nav className="wallet-footer" aria-label="Wallet quick actions">
-        <button className="wallet-footer-btn" data-active={footerView === 'qr'} onClick={() => setFooterView(footerView === 'qr' ? null : 'qr')}>
+        <button type="button" className="wallet-footer-btn" data-active={footerView === 'qr'} aria-expanded={footerView === 'qr'} onClick={() => setFooterView(footerView === 'qr' ? null : 'qr')}>
           <QrCode size={20} /> My Code
         </button>
-        <button className="wallet-footer-btn" onClick={handleCopy}>
+        <button type="button" className="wallet-footer-btn" onClick={handleCopy}>
           {copied ? <Check size={20} color="var(--primary)" /> : <Copy size={20} />} {copied ? 'Copied' : 'Copy ID'}
         </button>
-        <button className="wallet-footer-btn" data-active={footerView === 'scan'} onClick={() => setFooterView(footerView === 'scan' ? null : 'scan')}>
+        <button type="button" className="wallet-footer-btn" data-active={footerView === 'scan'} aria-expanded={footerView === 'scan'} onClick={() => setFooterView(footerView === 'scan' ? null : 'scan')}>
           <ScanLine size={20} /> Scan
         </button>
       </nav>

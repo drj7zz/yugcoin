@@ -7,6 +7,9 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
+const { createSocketAuth } = require('./middleware/socketAuth.middleware');
+const { JWT_SECRET } = require('./middleware/auth.middleware');
+
 const { connectDB } = require('./config/database');
 const authRoutes = require('./routes/auth.routes');
 const walletRoutes = require('./routes/wallet.routes');
@@ -28,6 +31,7 @@ const io = new Server(server, {
 });
 
 app.set('io', io);
+io.use(createSocketAuth(JWT_SECRET));
 
 // Rate limiter for financial endpoints
 const apiLimiter = rateLimit({
@@ -74,14 +78,7 @@ app.get('/api/health', (req, res) => {
 
 // Socket Connection handling
 io.on('connection', (socket) => {
-  console.log(`[Socket.io] Client connected: ${socket.id}`);
-
-  socket.on('join_wallet', (walletAddress) => {
-    if (walletAddress) {
-      socket.join(walletAddress);
-      console.log(`[Socket.io] Client ${socket.id} joined room ${walletAddress}`);
-    }
-  });
+  socket.join(socket.data.walletAddress);
 
   socket.on('disconnect', () => {
     console.log(`[Socket.io] Client disconnected: ${socket.id}`);

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { generateWalletUid } = require('../utils/walletUid');
 
 const walletSchema = new mongoose.Schema({
   uid: {
@@ -6,10 +7,7 @@ const walletSchema = new mongoose.Schema({
     unique: true,
     required: true,
     immutable: true,
-    default: () => {
-      const numericPart = String(Math.floor(100000 + (Math.random() * 900000)));
-      return `YUG-${numericPart}`;
-    }
+    default: generateWalletUid
   },
   userId: { type: mongoose.Schema.Types.Mixed, required: true }, // User ObjectId or 'SYSTEM_RESERVE' / 'FEE_POOL'
   walletAddress: { type: String, required: true },

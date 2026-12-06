@@ -19,7 +19,7 @@ export default function AuthModal({ initialMode = 'login', onClose, onSuccess, o
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const googleButtonRef = useRef(null);
-  const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   const securityPinRef = useRef(securityPin);
 
   useEffect(() => {
@@ -182,10 +182,6 @@ export default function AuthModal({ initialMode = 'login', onClose, onSuccess, o
             </div>
           </div>
 
-          {mode === 'register' && (
-            <p className="auth-disclaimer">Use an official email address created in your own name. Your YugCoin username is generated from your account identity and cannot be changed later.</p>
-          )}
-
           <div className="flex flex-col gap-2">
             <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>Password</label>
             <div style={{ position: 'relative' }}>
@@ -276,18 +272,12 @@ export default function AuthModal({ initialMode = 'login', onClose, onSuccess, o
           </button>
         </form>
 
-        <div className="auth-divider"><span>or continue with</span></div>
-        {googleClientId ? (
-          <div className="google-auth-render" ref={googleButtonRef} />
-        ) : (
-          <p className="google-config-notice">Google sign-in will be available after <code>REACT_APP_GOOGLE_CLIENT_ID</code> is configured.</p>
+        {googleClientId && (
+          <>
+            <div className="auth-divider"><span>or continue with</span></div>
+            <div className="google-auth-render" ref={googleButtonRef} />
+          </>
         )}
-
-        <div className="flex justify-between items-center">
-          <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-            {mode === 'login' ? 'One wallet, everything in it.' : 'Free forever. No fees.'}
-          </span>
-        </div>
       </div>
     </div>
   );

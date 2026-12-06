@@ -3,7 +3,12 @@ import { Camera, CameraOff, LoaderCircle, Upload, X } from 'lucide-react';
 
 function recipientFromQr(value) {
   const [prefix, username] = String(value || '').split('|');
-  return prefix === 'YUGCOIN' && username ? `@${username}` : value;
+  if (prefix !== 'YUGCOIN' || !username) return value;
+  try {
+    return `@${decodeURIComponent(username).replace(/^@/, '')}`;
+  } catch {
+    return value;
+  }
 }
 
 export default function WalletQrScanner({ onScan, onClose }) {

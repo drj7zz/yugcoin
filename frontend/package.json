@@ -3,27 +3,29 @@
   "private": true,
   "version": "1.2.0",
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
   },
   "dependencies": {
-    "http-proxy-middleware": "^4.2.0",
     "lucide-react": "^0.395.0",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.6",
-    "react-scripts": "5.0.1",
-    "socket.io-client": "^4.7.5"
+    "react-router-dom": "^7.18.7",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.5.4",
     "postcss": "^8.5.25",
-    "tailwindcss": "^3.4.19"
+    "tailwindcss": "^3.4.19",
+    "vite": "^8.4.1"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   },
   "browserslist": {
     "production": [
