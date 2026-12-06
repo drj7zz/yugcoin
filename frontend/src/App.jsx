@@ -21,6 +21,7 @@ function AppShell() {
   const [history, setHistory] = useState([]);
   const location = useLocation();
   const navigate = useNavigate();
+  const isAuthRoute = ['/login', '/register'].includes(location.pathname);
   const activeTab = TAB_ROUTES.includes(location.pathname.split('/')[1]) ? location.pathname.split('/')[1] : 'dashboard';
   const navigateTab = (tab) => navigate(`/${tab}`);
 
@@ -95,12 +96,14 @@ function AppShell() {
 
   // Socket Connection
   useEffect(() => {
-    const socketUrl = SOCKET_URL;
-    const socket = io(socketUrl, { transports: ['websocket', 'polling'] });
+    const token = localStorage.getItem('yugcoin_token');
+    if (!user?.walletAddress || !token) return undefined;
 
-    if (user?.walletAddress) {
-      socket.emit('join_wallet', user.walletAddress);
-    }
+    const socketUrl = SOCKET_URL;
+    const socket = io(socketUrl, {
+      auth: { token },
+      transports: ['websocket', 'polling']
+    });
 
     socket.on('wallet_update', (data) => {
       addToast(`Ledger Sync: ${data.type} (${data.amount} YUG)`, 'success');
@@ -122,7 +125,7 @@ function AppShell() {
   const showNav = true;
 
   return (
-    <div className="max-w-container">
+    <div className={`max-w-container${isAuthRoute ? ' auth-route' : ''}`}>
 
       {/* Toast Notifications */}
       <div className="toast-container">
@@ -262,9 +265,6 @@ function LandingPage({ onOpenAuth }) {
           <button className="liquid-btn-primary" onClick={() => onOpenAuth('login')}>Open Your Wallet</button>
         </div>
 
-        <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', marginTop: '2.5rem' }}>
-          Free to use · Google sign-in · Learning project — YUG is not a real currency
-        </p>
       </div>
     </div>
   );

@@ -1,20 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { LogOut, RefreshCw, ChevronDown, UserRound, Menu, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import logo from '../assets/logo.webp';
+import { BookOpen, HelpCircle, Home, LogOut, RefreshCw, ChevronDown, UserRound, Wallet } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-function BrandMark() {
+function BrandMark({ onClick }) {
   return (
-    <div className="navbar-brand flex items-center" style={{ cursor: 'pointer', background: 'transparent', border: 'none' }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+    <button type="button" className="navbar-brand flex items-center" aria-label="YugCoin home" style={{ cursor: 'pointer', background: 'transparent', border: 'none' }} onClick={onClick}>
       <span className="navbar-brand-text">YugCoin</span>
-    </div>
+    </button>
   );
 }
 
 export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLogout, onRefresh }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -23,20 +22,15 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
     return () => document.removeEventListener('mousedown', close);
   }, []);
 
-  // Close the mobile menu when leaving guest view (login) or on resize to desktop
-  useEffect(() => {
-    const close = () => { if (window.innerWidth > 768) setMobileMenuOpen(false); };
-    window.addEventListener('resize', close);
-    return () => window.removeEventListener('resize', close);
-  }, []);
-  useEffect(() => { if (user) setMobileMenuOpen(false); }, [user]);
-
   const initial = (user?.name || 'U').charAt(0).toUpperCase();
+  const isAuthPage = ['/login', '/register'].includes(location.pathname);
+  const isAboutPage = ['/info/about', '/info/contribute'].includes(location.pathname);
+  const isSupportPage = ['/info/support', '/info/help', '/info/privacy'].includes(location.pathname);
 
   return (
     <>
-      <nav className="glass-card app-navbar">
-        <BrandMark />
+      <nav className={`glass-card app-navbar${isAuthPage ? ' app-navbar--auth' : ''}`}>
+        <BrandMark onClick={() => { navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
 
         <div className="navbar-content">
           {user ? (
@@ -90,51 +84,41 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
             </>
           ) : (
             <div className="navbar-guest-wrap">
-              {/* Flat links — desktop only */}
               <div className="navbar-guest-actions navbar-guest-flat" style={{ gap: '0.6rem' }}>
-                <button className="navbar-flat-link" onClick={() => navigate('/')} style={{ fontSize: '0.88rem', fontWeight: 700 }}>
+                <button className="navbar-flat-link" data-active={location.pathname === '/'} onClick={() => navigate('/')} style={{ fontSize: '0.88rem', fontWeight: 700 }}>
                   Home
                 </button>
-                {['about', 'contribute', 'privacy', 'help'].map(id => (
-                  <button key={id} className="navbar-flat-link" onClick={() => navigate(`/info/${id}`)} style={{ fontSize: '0.88rem' }}>
-                    {id.charAt(0).toUpperCase() + id.slice(1)}
-                  </button>
-                ))}
+                <button className="navbar-flat-link" data-active={isAboutPage} onClick={() => navigate('/info/about')} style={{ fontSize: '0.88rem' }}>
+                  About
+                </button>
+                <button className="navbar-flat-link" data-active={isSupportPage} onClick={() => navigate('/info/support')} style={{ fontSize: '0.88rem' }}>
+                  Support
+                </button>
                 <button className="navbar-flat-link navbar-flat-link-strong" onClick={() => onOpenAuth('login')} style={{ fontSize: '0.88rem', fontWeight: 800 }}>
-                  Open Wallet
+                  Wallet
                 </button>
               </div>
-
-              {/* Hamburger — mobile only */}
-              <button
-                type="button"
-                className="navbar-hamburger"
-                aria-label="Open menu"
-                aria-expanded={mobileMenuOpen}
-                onClick={() => setMobileMenuOpen(o => !o)}
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-
-              {mobileMenuOpen && (
-                <div className="navbar-mobile-menu glass-card animate-slide-in" role="menu">
-                  <button className="navbar-mobile-item" onClick={() => { setMobileMenuOpen(false); navigate('/'); }}>
-                    Home
-                  </button>
-                  {['about', 'contribute', 'privacy', 'help'].map(id => (
-                    <button key={id} className="navbar-mobile-item" onClick={() => { setMobileMenuOpen(false); navigate(`/info/${id}`); }}>
-                      {id.charAt(0).toUpperCase() + id.slice(1)}
-                    </button>
-                  ))}
-                  <button className="navbar-mobile-item navbar-mobile-item-cta" onClick={() => { setMobileMenuOpen(false); onOpenAuth('login'); }}>
-                    Open Wallet
-                  </button>
-                </div>
-              )}
             </div>
           )}
         </div>
       </nav>
+
+      {!user && !isAuthPage && (
+        <nav className="mobile-bottom-nav glass-card" aria-label="Primary navigation">
+          <button type="button" className="mobile-bottom-nav-item" data-active={location.pathname === '/'} aria-current={location.pathname === '/' ? 'page' : undefined} onClick={() => navigate('/')}>
+            <Home size={18} /><span>Home</span>
+          </button>
+          <button type="button" className="mobile-bottom-nav-item" data-active={isAboutPage} aria-current={isAboutPage ? 'page' : undefined} onClick={() => navigate('/info/about')}>
+            <BookOpen size={18} /><span>About</span>
+          </button>
+          <button type="button" className="mobile-bottom-nav-item" data-active={isSupportPage} aria-current={isSupportPage ? 'page' : undefined} onClick={() => navigate('/info/support')}>
+            <HelpCircle size={18} /><span>Support</span>
+          </button>
+          <button type="button" className="mobile-bottom-nav-item" onClick={() => onOpenAuth('login')}>
+            <Wallet size={18} /><span>Wallet</span>
+          </button>
+        </nav>
+      )}
     </>
   );
 }

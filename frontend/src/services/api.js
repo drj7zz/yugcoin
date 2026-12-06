@@ -1,7 +1,7 @@
-const DEFAULT_API_BASE = process.env.NODE_ENV === 'development'
-  ? '/api' // dev: same-origin via CRA proxy (setupProxy.js) to avoid CORS
+const DEFAULT_API_BASE = import.meta.env.DEV
+  ? '/api'
   : 'https://yugcoin-backend.onrender.com/api';
-const API_BASE = process.env.REACT_APP_API_URL || DEFAULT_API_BASE;
+const API_BASE = import.meta.env.VITE_API_URL || DEFAULT_API_BASE;
 
 const getHeaders = () => {
   const token = localStorage.getItem('yugcoin_token');
@@ -37,8 +37,8 @@ const request = async (url, options = {}) => {
   return handleResponse(res);
 };
 
-export const SOCKET_URL = process.env.NODE_ENV === 'development'
-  ? window.location.origin // dev: proxied via setupProxy.js
+export const SOCKET_URL = import.meta.env.DEV
+  ? window.location.origin
   : 'https://yugcoin-backend.onrender.com';
 
 export const api = {

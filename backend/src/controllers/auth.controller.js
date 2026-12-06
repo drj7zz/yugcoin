@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
@@ -129,7 +130,7 @@ exports.googleAuth = async (req, res) => {
       const shortHash = cryptoRandomString(6);
       const walletAddress = `YUG-${shortHash}`;
       const username = `${String(profile.name || email.split('@')[0]).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'yug-user'}-${shortHash.toLowerCase()}`;
-      const randomPassword = await bcrypt.hash(`${profile.sub}-${Date.now()}-${Math.random()}`, 10);
+      const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
       const hashedPin = await bcrypt.hash(String(securityPin), 10);
       user = await User.create({ name: profile.name || email.split('@')[0], username, email, password: randomPassword, securityPin: hashedPin, walletAddress, role: 'USER', avatar: profile.picture || '', authProvider: 'GOOGLE', googleSubject: profile.sub });
 
@@ -273,10 +274,5 @@ exports.verifyPin = async (req, userId, pin) => {
 };
 
 function cryptoRandomString(length) {
-  const chars = '0123456789ABCDEF';
-  let result = '';
-  for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
+  return crypto.randomBytes(Math.ceil(length / 2)).toString('hex').slice(0, length).toUpperCase();
 }

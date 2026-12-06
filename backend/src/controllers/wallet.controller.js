@@ -51,15 +51,17 @@ async function createTransfer(req, res) {
     // Emit Socket.io real-time updates if io instance is attached
     const io = req.app.get('io');
     if (io) {
-      io.emit('wallet_update', {
-        type: 'TRANSFER_COMPLETED',
-        sourceAddress: req.user.walletAddress,
-        destinationAddress: result.transaction.destinationAddress,
-        destinationUsername: result.transaction.destinationUsername,
-        amount: numericAmount,
-        currency: normalizedCurrency,
-        txId: result.transaction.transactionId
-      });
+      io.to(req.user.walletAddress)
+        .to(result.transaction.destinationAddress)
+        .emit('wallet_update', {
+          type: 'TRANSFER_COMPLETED',
+          sourceAddress: req.user.walletAddress,
+          destinationAddress: result.transaction.destinationAddress,
+          destinationUsername: result.transaction.destinationUsername,
+          amount: numericAmount,
+          currency: normalizedCurrency,
+          txId: result.transaction.transactionId
+        });
     }
 
     res.json({
@@ -98,7 +100,7 @@ exports.deposit = async (req, res) => {
 
     const io = req.app.get('io');
     if (io) {
-      io.emit('wallet_update', {
+      io.to(req.user.walletAddress).emit('wallet_update', {
         type: 'DEPOSIT_COMPLETED',
         walletAddress: req.user.walletAddress,
         amount,

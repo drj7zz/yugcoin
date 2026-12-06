@@ -66,7 +66,7 @@ sequenceDiagram
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 18, Create React App, CSS, Lucide icons |
+| Frontend | React 18, Vite, CSS, Lucide icons |
 | QR features | `qrcode.react`, camera API, native `BarcodeDetector` |
 | Backend | Node.js, Express, Socket.io |
 | Data | MongoDB with Mongoose |
@@ -146,20 +146,18 @@ cd frontend
 npm install
 ```
 
-Create `frontend/.env` with the matching Google OAuth web client ID:
+Create `frontend/.env` with the matching Google OAuth web client ID and local API proxy:
 
 ```env
-REACT_APP_GOOGLE_CLIENT_ID=your-google-oauth-web-client-id.apps.googleusercontent.com
-REACT_APP_API_URL=http://localhost:5000/api
-REACT_APP_SOCKET_URL=http://localhost:5000
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-web-client-id.apps.googleusercontent.com
+VITE_PROXY_TARGET=http://localhost:5000
 ```
 
 In Google Cloud Console, add your frontend URL (for example `http://localhost:3000`) to the OAuth client's authorized JavaScript origins.
 
-Set the local API URL in PowerShell, then start React:
+Start the frontend:
 
 ```powershell
-$env:REACT_APP_API_URL = 'http://localhost:5000/api'
 npm start
 ```
 
@@ -170,9 +168,8 @@ The dashboard opens at `http://localhost:3000`.
 The React frontend is ready for Vercel deployment. Import this repository in Vercel and set the **Root Directory** to `frontend`. Add these environment variables in the Vercel project settings, then deploy:
 
 ```env
-REACT_APP_API_URL=https://yugcoin-backend.onrender.com/api
-REACT_APP_SOCKET_URL=https://yugcoin-backend.onrender.com
-REACT_APP_GOOGLE_CLIENT_ID=your-google-oauth-web-client-id.apps.googleusercontent.com
+VITE_API_URL=https://yugcoin-backend.onrender.com/api
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-web-client-id.apps.googleusercontent.com
 ```
 
 The SPA rewrite in `frontend/vercel.json` lets direct visits to frontend routes load correctly. After Vercel provides your frontend URL, set the backend's `CORS_ORIGIN` to that exact URL and redeploy the backend.
