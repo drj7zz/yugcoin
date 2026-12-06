@@ -58,7 +58,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
                     onClick={() => setMenuOpen(o => !o)}
                     style={{ background: 'transparent' }}
                   >
-                    <div className="flex items-center justify-center font-bold" style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--primary)', color: '#fff' }}>
+                    <div className="flex items-center justify-center font-bold" style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--primary)', color: '#18191c' }}>
                       {initial}
                     </div>
                     <div className="flex flex-col" style={{ lineHeight: 1.2, alignItems: 'flex-start' }}>
