@@ -1,6 +1,6 @@
 {
   "buildCommand": "npm install --prefix frontend && npm run build --prefix frontend",
-  "outputDirectory": "frontend/build",
+  "outputDirectory": "frontend/dist",
   "installCommand": "echo skip",
   "framework": null
 }
